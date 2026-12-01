@@ -7,7 +7,7 @@ import type { Order, Product } from '@/payload-types'
 
 import { CURRENCY, roundMoney } from './format'
 import type { Locale } from './i18n'
-import { getPaymentStatus, sendPayment } from './myfatoorah'
+import { createCheckout, readPaymentResult } from './hesabe'
 
 export type CartLine = { productId: number | string; size: string; quantity: number }
 
@@ -34,7 +34,7 @@ function orderNumber() {
   return `FS${date}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`
 }
 
-/** Kuwaiti mobile numbers without the country code, which is what MyFatoorah expects. */
+/** Kuwaiti mobile numbers without the country code, which is what Hesabe expects. */
 function localMobile(phone: string) {
   return phone
     .replace(/\D/g, '')
@@ -44,7 +44,7 @@ function localMobile(phone: string) {
 
 /**
  * Prices the cart on the server from the database (never trusting the browser), creates a pending order
- * and returns the MyFatoorah payment page URL.
+ * and returns the Hesabe payment page URL.
  */
 export async function startCheckout(payload: Payload, input: CheckoutInput): Promise<string> {
   const lines = input.lines.filter((l) => l.quantity > 0)
@@ -99,29 +99,17 @@ export async function startCheckout(payload: Payload, input: CheckoutInput): Pro
     },
   })
 
-  const callbackUrl = `${input.baseUrl}/payment/callback`
-  const invoiceItems = items.map((i) => ({
-    ItemName: `${i.productName} (${i.size})`.slice(0, 100),
-    Quantity: i.quantity,
-    UnitPrice: i.unitPrice,
-  }))
-  if (shippingFee > 0)
-    invoiceItems.push({ ItemName: 'Delivery', Quantity: 1, UnitPrice: shippingFee })
-
-  let invoice
+  let checkout
   try {
-    invoice = await sendPayment({
-      CustomerName: input.customer.name,
-      InvoiceValue: total,
-      DisplayCurrencyIso: CURRENCY,
-      CustomerEmail: input.customer.email || undefined,
-      MobileCountryCode: '+965',
-      CustomerMobile: localMobile(input.customer.phone),
-      CallBackUrl: callbackUrl,
-      ErrorUrl: callbackUrl,
-      Language: input.lang,
-      CustomerReference: String(order.id),
-      InvoiceItems: invoiceItems,
+    checkout = await createCheckout({
+      amount: total,
+      orderReference: String(order.id),
+      responseUrl: `${input.baseUrl}/payment/callback`,
+      failureUrl: `${input.baseUrl}/payment/callback`,
+      webhookUrl: `${input.baseUrl}/payment/webhook`,
+      name: input.customer.name,
+      mobile: localMobile(input.customer.phone),
+      email: input.customer.email || undefined,
     })
   } catch (err) {
     // Don't leave unpayable orders behind in the admin panel.
@@ -133,10 +121,10 @@ export async function startCheckout(payload: Payload, input: CheckoutInput): Pro
     collection: 'orders',
     id: order.id,
     overrideAccess: true,
-    data: { payment: { invoiceId: String(invoice.InvoiceId), invoiceURL: invoice.InvoiceURL } },
+    data: { payment: { invoiceId: checkout.token, invoiceURL: checkout.paymentUrl } },
   })
 
-  return invoice.InvoiceURL
+  return checkout.paymentUrl
 }
 
 async function deductStock(payload: Payload, order: Order) {
@@ -160,34 +148,21 @@ async function deductStock(payload: Payload, order: Order) {
 }
 
 /**
- * Asks MyFatoorah for the real status of a payment and updates the matching order. Safe to call more than
- * once (from the redirect and from the webhook): stock is only deducted the first time an order is paid.
+ * Reads the encrypted payment result Hesabe sends (to the return URL and to the webhook) and updates the
+ * matching order. Safe to call more than once: stock is only deducted the first time an order is paid.
  */
-export async function reconcilePayment(
-  payload: Payload,
-  key: string,
-  keyType: 'PaymentId' | 'InvoiceId',
-) {
-  const status = await getPaymentStatus(key, keyType)
+export async function reconcilePayment(payload: Payload, data: string) {
+  const result = readPaymentResult(data)
+  if (!/^\d+$/.test(result.orderReference)) return null
 
   const order = (await payload
-    .findByID({
-      collection: 'orders',
-      id: status.CustomerReference,
-      depth: 0,
-      overrideAccess: true,
-    })
+    .findByID({ collection: 'orders', id: result.orderReference, depth: 0, overrideAccess: true })
     .catch(() => null)) as Order | null
   if (!order) return null
 
-  // The invoice must be the one we created for this order, for at least the order total.
-  if (order.payment?.invoiceId && order.payment.invoiceId !== String(status.InvoiceId)) return order
-  if (status.InvoiceStatus !== 'Paid' || status.InvoiceValue + 0.0005 < order.total) return order
+  // Must be a successful payment for at least the order total.
+  if (!result.paid || result.amount + 0.0005 < order.total) return order
   if (order.status !== 'pending') return order
-
-  const transaction =
-    status.InvoiceTransactions?.find((t) => /^succ/i.test(t.TransactionStatus)) ??
-    status.InvoiceTransactions?.[0]
 
   const paid = await payload.update({
     collection: 'orders',
@@ -197,8 +172,8 @@ export async function reconcilePayment(
       status: 'paid',
       payment: {
         ...order.payment,
-        paymentId: transaction?.PaymentId ?? (keyType === 'PaymentId' ? key : undefined),
-        gateway: transaction?.PaymentGateway,
+        paymentId: result.paymentId,
+        gateway: result.method,
         paidAt: new Date().toISOString(),
       },
     },

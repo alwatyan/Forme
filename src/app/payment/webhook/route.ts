@@ -4,18 +4,26 @@ import { reconcilePayment } from '@/lib/orders'
 import { getPayloadClient } from '@/lib/payload'
 
 /**
- * Optional MyFatoorah webhook (set it in the MyFatoorah portal under Integration Settings → Webhook).
- * It covers customers who pay but close the browser before being redirected back. The body is not trusted:
- * we only take the invoice id from it and re-check the status with MyFatoorah.
+ * Hesabe webhook. It covers customers who pay but close the browser before being sent back. The body is the
+ * same encrypted `data` the return URL gets, so it can only have come from Hesabe.
  */
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null)
-  const invoiceId = body?.Data?.InvoiceId ?? body?.Data?.Invoice?.Id
-  if (!invoiceId) return NextResponse.json({ ok: false }, { status: 400 })
+  const raw = (await req.text()).trim()
+  let data = raw
+  if (raw.startsWith('{')) {
+    try {
+      data = String(JSON.parse(raw)?.data ?? '')
+    } catch {
+      data = ''
+    }
+  } else if (raw.includes('=')) {
+    data = new URLSearchParams(raw).get('data') ?? ''
+  }
+  if (!data) return NextResponse.json({ ok: false }, { status: 400 })
 
   const payload = await getPayloadClient()
   try {
-    await reconcilePayment(payload, String(invoiceId), 'InvoiceId')
+    await reconcilePayment(payload, data)
     return NextResponse.json({ ok: true })
   } catch (err) {
     payload.logger.error({ err }, 'Payment webhook failed')

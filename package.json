@@ -1,7 +1,7 @@
 {
   "name": "forme-siena",
   "version": "1.0.0",
-  "description": "Formé (activewear) and Siena (darra'a) online store with Payload CMS and MyFatoorah payments",
+  "description": "Formé (activewear) and Siena (darra'a) online store with Payload CMS and Hesabe payments",
   "license": "MIT",
   "type": "module",
   "scripts": {
