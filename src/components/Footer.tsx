@@ -15,7 +15,7 @@ export function Footer({ lang, t, settings }: { lang: Locale; t: Dictionary; set
             <Link href={`/${lang}/forme`} className="footer__brand">
               <Wordmark brand="forme" />
             </Link>
-            <p className="muted">{t.formeLine}</p>
+            <p className="muted">{settings.formeTagline || t.formeLine}</p>
             {settings.formeInstagram && (
               <a href={settings.formeInstagram} target="_blank" rel="noreferrer">
                 Instagram
@@ -27,7 +27,7 @@ export function Footer({ lang, t, settings }: { lang: Locale; t: Dictionary; set
           <Link href={`/${lang}/sienna`} className="footer__brand">
             <Wordmark brand="sienna" />
           </Link>
-          <p className="muted">{t.sienaLine}</p>
+          <p className="muted">{settings.sienaTagline || t.sienaLine}</p>
           {settings.sienaInstagram && (
             <a href={settings.sienaInstagram} target="_blank" rel="noreferrer">
               Instagram
