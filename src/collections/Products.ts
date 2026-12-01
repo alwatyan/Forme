@@ -7,15 +7,13 @@ export const Products: CollectionConfig = {
   slug: 'products',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'brand', 'category', 'price', 'status'],
+    defaultColumns: ['name', 'position', 'brand', 'category', 'price', 'status'],
     group: 'Shop',
     listSearchableFields: ['name', 'slug'],
-    // Show every product on one page so Joa can drag any of them into place.
+    // Show every product on one page so Joa can see every position at once.
     pagination: { defaultLimit: 100 },
   },
-  // Joa drags products into the order she wants in the list view; the shop follows that order.
-  orderable: true,
-  defaultSort: '_order',
+  defaultSort: 'position',
   access: {
     // Visitors only see products marked as active; signed-in staff see everything.
     read: ({ req: { user } }) => (user ? true : { status: { equals: 'active' } }),
@@ -151,6 +149,18 @@ export const Products: CollectionConfig = {
         { label: 'Hidden', value: 'hidden' },
       ],
       admin: { position: 'sidebar' },
+    },
+    {
+      name: 'position',
+      type: 'number',
+      min: 1,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        step: 1,
+        description:
+          'Where it shows in the shop: 1 is first, 2 is second, and so on. Leave it empty and a new piece shows at the very top.',
+      },
     },
     {
       name: 'featured',
