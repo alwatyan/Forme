@@ -45,8 +45,9 @@ const arabic = IBM_Plex_Sans_Arabic({
 })
 
 export const metadata: Metadata = {
-  title: { default: 'Formé · Sienna', template: '%s — Formé · Sienna' },
-  description: 'Formé activewear, and Sienna darra’a and kaftans. Delivered across Kuwait.',
+  title: { default: 'Sienna', template: '%s — Sienna' },
+  description: 'Sienna kaftans, delivered across Kuwait.',
+  openGraph: { siteName: 'Sienna' },
 }
 
 // Pages read products and settings from the CMS on each request, so edits show up immediately.

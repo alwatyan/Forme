@@ -78,17 +78,20 @@ export function SiteHeader({ menu, contact }: Props) {
               ))}
             </Link>
           )}
-          <nav className="header__nav" aria-label="Main">
-            {menu.map((m) => (
-              <Link
-                key={m.brand}
-                href={`/${lang}/${m.brand}`}
-                className={section === m.brand ? 'is-active' : undefined}
-              >
-                {brandNames[m.brand]}
-              </Link>
-            ))}
-          </nav>
+          {/* Brand links only help when more than one brand is on show; the logo already links to it. */}
+          {menu.length > 1 && (
+            <nav className="header__nav" aria-label="Main">
+              {menu.map((m) => (
+                <Link
+                  key={m.brand}
+                  href={`/${lang}/${m.brand}`}
+                  className={section === m.brand ? 'is-active' : undefined}
+                >
+                  {brandNames[m.brand]}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
         <div className="header__icons">
           <Link

@@ -16,7 +16,7 @@ export function isVisibleBrand(value: unknown): value is Brand {
 
 export const brandOptions = [
   { label: 'Formé — Activewear', value: 'forme' },
-  { label: 'Sienna — Darra’a (دراعات)', value: 'sienna' },
+  { label: 'Sienna — Kaftans (قفاطين)', value: 'sienna' },
 ]
 
 export const brandNames: Record<Brand, string> = {
