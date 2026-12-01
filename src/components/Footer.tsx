@@ -49,11 +49,11 @@ export function Footer({ lang, t, settings }: { lang: Locale; t: Dictionary; set
         </div>
       </div>
       <div className="footer__bottom muted">
-        <span>© {new Date().getFullYear()} Formé · Sienna</span>
+        <span>© {new Date().getFullYear()} Sienna</span>
         <span className="footer__credit">
           Developed by{' '}
-          <a href="https://multitude.dev" target="_blank" rel="noreferrer">
-            multitude.dev
+          <a href="https://www.multitude.studio/" target="_blank" rel="noreferrer">
+            multitude studio
           </a>
         </span>
       </div>
