@@ -3,6 +3,7 @@ import * as migration_20261116_160056_vercel_blob from './20261116_160056_vercel
 import * as migration_20261116_171819_product_subtitle from './20261116_171819_product_subtitle'
 import * as migration_20261116_180000_sienna_spelling from './20261116_180000_sienna_spelling'
 import * as migration_20261201_115656_product_order from './20261201_115656_product_order'
+import * as migration_20261201_131800_product_position from './20261201_131800_product_position'
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20261201_115656_product_order.up,
     down: migration_20261201_115656_product_order.down,
     name: '20261201_115656_product_order',
+  },
+  {
+    up: migration_20261201_131800_product_position.up,
+    down: migration_20261201_131800_product_position.down,
+    name: '20261201_131800_product_position',
   },
 ]

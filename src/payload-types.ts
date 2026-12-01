@@ -137,7 +137,6 @@ export interface UserAuthOperations {
  */
 export interface Product {
   id: number;
-  _order?: string | null;
   name: string;
   /**
    * Optional. A short line under the name, e.g. “Straight Leggings”.
@@ -168,6 +167,10 @@ export interface Product {
    */
   compareAtPrice?: number | null;
   status: 'active' | 'hidden';
+  /**
+   * Where it shows in the shop: 1 is first, 2 is second, and so on. Leave it empty and a new piece shows at the very top.
+   */
+  position?: number | null;
   /**
    * Show on the home page.
    */
@@ -436,7 +439,6 @@ export interface PayloadMigration {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
-  _order?: T;
   name?: T;
   subtitle?: T;
   description?: T;
@@ -454,6 +456,7 @@ export interface ProductsSelect<T extends boolean = true> {
   price?: T;
   compareAtPrice?: T;
   status?: T;
+  position?: T;
   featured?: T;
   slug?: T;
   updatedAt?: T;
