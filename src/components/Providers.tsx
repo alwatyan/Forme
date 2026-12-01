@@ -111,6 +111,9 @@ export function Providers({ lang, t, children }: I18n & { children: React.ReactN
     setItems((prev) => prev.filter((i) => !sameLine(i, productId, size)))
   }, [])
 
+  // Stable, and a no-op on an empty bag, so calling it from an effect can't loop.
+  const clear = useCallback(() => setItems((prev) => (prev.length ? [] : prev)), [])
+
   const cart = useMemo<Cart>(
     () => ({
       items,
@@ -122,9 +125,9 @@ export function Providers({ lang, t, children }: I18n & { children: React.ReactN
       add,
       setQuantity,
       remove,
-      clear: () => setItems([]),
+      clear,
     }),
-    [items, isOpen, add, setQuantity, remove],
+    [items, isOpen, add, setQuantity, remove, clear],
   )
 
   const i18n = useMemo(() => ({ lang, t }), [lang, t])
