@@ -32,7 +32,7 @@ export async function ProductRow({
     category: categoryId,
     limit,
   })
-  // If nothing is marked as featured yet, show the newest pieces instead of an empty row.
+  // If nothing is marked as featured yet, show the first pieces in the shop order instead of an empty row.
   if (!products.length && block.show === 'featured')
     products = await findProducts(lang, { brand: block.brand, limit })
 

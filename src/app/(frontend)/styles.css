@@ -1616,6 +1616,16 @@ body:has(.hero--first) .header[data-solid='false'] {
 .footer__bottom {
   margin-top: 56px;
   font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.footer__credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 @media (max-width: 760px) {
