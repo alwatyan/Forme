@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useState, useSyncExternalStore } from 'react'
 
-import { brandNames, isBrand, type Brand } from '@/lib/brands'
+import { brandNames, isVisibleBrand, VISIBLE_BRANDS, type Brand } from '@/lib/brands'
 
 import { BagIcon, ChevronIcon, CloseIcon, MenuIcon, SearchIcon } from './Icons'
 import { useCart, useI18n } from './Providers'
@@ -64,15 +64,18 @@ export function SiteHeader({ menu, contact }: Props) {
     <>
       <header className="header" data-solid={scrolled || panel ? 'true' : 'false'}>
         <div className="header__start">
-          {isBrand(section) ? (
+          {isVisibleBrand(section) ? (
             <Link href={`/${lang}/${section}`} className="header__logo" onClick={close}>
               <Wordmark brand={section} />
             </Link>
           ) : (
             <Link href={`/${lang}`} className="header__logo header__logo--pair" onClick={close}>
-              <Wordmark brand="forme" />
-              <span className="header__divider" />
-              <Wordmark brand="sienna" />
+              {VISIBLE_BRANDS.map((b, i) => (
+                <Fragment key={b}>
+                  {i > 0 && <span className="header__divider" />}
+                  <Wordmark brand={b} />
+                </Fragment>
+              ))}
             </Link>
           )}
           <nav className="header__nav" aria-label="Main">

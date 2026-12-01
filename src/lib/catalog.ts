@@ -1,6 +1,6 @@
 import type { Where } from 'payload'
 
-import type { Brand } from './brands'
+import { HIDDEN_BRANDS, type Brand } from './brands'
 import type { Locale } from './i18n'
 import { getPayloadClient } from './payload'
 
@@ -22,6 +22,7 @@ export async function findProducts(
 ) {
   const and: Where[] = [{ status: { equals: 'active' } }]
   if (brand) and.push({ brand: { equals: brand } })
+  else if (HIDDEN_BRANDS.length) and.push({ brand: { not_in: [...HIDDEN_BRANDS] } })
   if (category) and.push({ category: { equals: category } })
   if (featured) and.push({ featured: { equals: true } })
   if (exclude) and.push({ id: { not_equals: exclude } })

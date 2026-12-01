@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { ProductGrid } from '@/components/ProductCard'
+import { HIDDEN_BRANDS } from '@/lib/brands'
 import { getDictionary, isLocale } from '@/lib/i18n'
 import { getPayloadClient } from '@/lib/payload'
 
@@ -20,7 +21,13 @@ export default async function SearchPage({ params, searchParams }: Props) {
     ? (
         await payload.find({
           collection: 'products',
-          where: { and: [{ status: { equals: 'active' } }, { name: { like: q } }] },
+          where: {
+            and: [
+              { status: { equals: 'active' } },
+              { brand: { not_in: [...HIDDEN_BRANDS] } },
+              { name: { like: q } },
+            ],
+          },
           locale: lang,
           depth: 1,
           limit: 48,

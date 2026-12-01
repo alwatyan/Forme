@@ -15,6 +15,7 @@ import { Header } from '@/components/Header'
 import type { MenuBrand } from '@/components/HeaderClient'
 import { JoinList } from '@/components/JoinList'
 import { Providers } from '@/components/Providers'
+import { VISIBLE_BRANDS } from '@/lib/brands'
 import { getDictionary, isLocale } from '@/lib/i18n'
 import { getPayloadClient } from '@/lib/payload'
 
@@ -73,7 +74,7 @@ export default async function RootLayout({
       limit: 100,
     }),
   ])
-  const menu: MenuBrand[] = (['forme', 'sienna'] as const).map((brand) => ({
+  const menu: MenuBrand[] = VISIBLE_BRANDS.map((brand) => ({
     brand,
     tagline:
       (brand === 'forme' ? settings.formeTagline : settings.sienaTagline) ||

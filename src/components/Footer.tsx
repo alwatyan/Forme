@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { isVisibleBrand } from '@/lib/brands'
 import type { Dictionary, Locale } from '@/lib/i18n'
 import type { Setting } from '@/payload-types'
 
@@ -9,17 +10,19 @@ export function Footer({ lang, t, settings }: { lang: Locale; t: Dictionary; set
   return (
     <footer className="footer">
       <div className="footer__cols">
-        <div>
-          <Link href={`/${lang}/forme`} className="footer__brand">
-            <Wordmark brand="forme" />
-          </Link>
-          <p className="muted">{t.formeLine}</p>
-          {settings.formeInstagram && (
-            <a href={settings.formeInstagram} target="_blank" rel="noreferrer">
-              Instagram
-            </a>
-          )}
-        </div>
+        {isVisibleBrand('forme') && (
+          <div>
+            <Link href={`/${lang}/forme`} className="footer__brand">
+              <Wordmark brand="forme" />
+            </Link>
+            <p className="muted">{t.formeLine}</p>
+            {settings.formeInstagram && (
+              <a href={settings.formeInstagram} target="_blank" rel="noreferrer">
+                Instagram
+              </a>
+            )}
+          </div>
+        )}
         <div>
           <Link href={`/${lang}/sienna`} className="footer__brand">
             <Wordmark brand="sienna" />
