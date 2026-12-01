@@ -6,6 +6,8 @@ import { useCart } from '@/components/Providers'
 
 export function ClearBag() {
   const { clear } = useCart()
-  useEffect(() => clear(), [clear])
+  useEffect(() => {
+    clear()
+  }, [clear])
   return null
 }
