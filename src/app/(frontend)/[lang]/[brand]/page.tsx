@@ -16,7 +16,8 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { brand } = await params
-  return { title: isBrand(brand) ? brandNames[brand] : undefined }
+  // The site is named Sienna, so the Sienna page just uses the site title.
+  return { title: isBrand(brand) && brand !== 'sienna' ? brandNames[brand] : undefined }
 }
 
 export default async function BrandPage({ params, searchParams }: Props) {

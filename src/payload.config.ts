@@ -29,7 +29,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     meta: {
-      titleSuffix: ' — Formé · Sienna',
+      titleSuffix: ' — Sienna',
     },
   },
   collections: [Products, Categories, Orders, Subscribers, Media, Users],
