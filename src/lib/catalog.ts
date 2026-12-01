@@ -34,7 +34,7 @@ export async function findProducts(
     locale: lang,
     depth: 1,
     limit,
-    sort: '-createdAt',
+    sort: '_order', // the order Joa sets by dragging products in the admin
     overrideAccess: false,
   })
   return docs

@@ -109,7 +109,8 @@ const ProductRow: Block = {
           required: true,
           options: [
             { label: 'Featured products', value: 'featured' },
-            { label: 'Newest products', value: 'newest' },
+            // Value kept as 'newest' so saved home pages keep working; rows now follow the drag-and-drop order.
+            { label: 'All products (in shop order)', value: 'newest' },
             { label: 'One category', value: 'category' },
           ],
           admin: { width: '33%' },

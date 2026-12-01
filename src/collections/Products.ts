@@ -10,8 +10,12 @@ export const Products: CollectionConfig = {
     defaultColumns: ['name', 'brand', 'category', 'price', 'status'],
     group: 'Shop',
     listSearchableFields: ['name', 'slug'],
+    // Show every product on one page so Joa can drag any of them into place.
+    pagination: { defaultLimit: 100 },
   },
-  defaultSort: '-createdAt',
+  // Joa drags products into the order she wants in the list view; the shop follows that order.
+  orderable: true,
+  defaultSort: '_order',
   access: {
     // Visitors only see products marked as active; signed-in staff see everything.
     read: ({ req: { user } }) => (user ? true : { status: { equals: 'active' } }),

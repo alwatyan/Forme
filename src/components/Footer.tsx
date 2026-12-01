@@ -48,7 +48,15 @@ export function Footer({ lang, t, settings }: { lang: Locale; t: Dictionary; set
           {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
         </div>
       </div>
-      <div className="footer__bottom muted">© {new Date().getFullYear()} Formé · Sienna</div>
+      <div className="footer__bottom muted">
+        <span>© {new Date().getFullYear()} Formé · Sienna</span>
+        <span className="footer__credit">
+          Developed by{' '}
+          <a href="https://multitude.dev" target="_blank" rel="noreferrer">
+            multitude.dev
+          </a>
+        </span>
+      </div>
     </footer>
   )
 }
