@@ -6,7 +6,7 @@ One online store for two brands:
 - **Siena** — darra’a (دراعات) and kaftans
 
 Each brand has its own section, colours and logo, and they share one bag and one checkout. The shop is in English
-and Arabic (right-to-left), payments go through **MyFatoorah** (KNET, Visa/Mastercard, Apple Pay), and the seller
+and Arabic (right-to-left), payments go through **Hesabe** (KNET, Visa/Mastercard, Apple Pay), and the seller
 manages everything from an admin panel at `/admin`.
 
 The design follows [shop437.com](https://shop437.com): a rotating announcement bar, a transparent header over
@@ -26,7 +26,7 @@ menu and a “Join the list” button.
 - [Next.js](https://nextjs.org) (the website)
 - [Payload CMS](https://payloadcms.com) (the admin panel, running inside the same app)
 - SQLite / [Turso](https://turso.tech) (the database)
-- MyFatoorah v2 API (payments)
+- Hesabe Payment API 2.0 (payments)
 
 ## Run it on your computer
 
@@ -78,23 +78,22 @@ the WhatsApp number, email and Instagram links.
 
 **Users**: add staff accounts.
 
-## MyFatoorah payments
+## Hesabe payments
 
-1. In the MyFatoorah portal, go to **Integration Settings → API Key** and copy the key into `MYFATOORAH_API_KEY`.
-2. Start with the test environment (`MYFATOORAH_BASE_URL=https://apitest.myfatoorah.com` with a test API key).
-   When you are ready to take real payments, switch to the live key and the live URL for your country:
-   Kuwait `https://api.myfatoorah.com`, Saudi Arabia `https://api-sa.myfatoorah.com`, Qatar
-   `https://api-qa.myfatoorah.com`, UAE `https://api-ae.myfatoorah.com`.
-3. Recommended: in **Integration Settings → Webhook**, enable the webhook and set the URL to
-   `https://YOUR-DOMAIN/payment/webhook`. This confirms orders even if a customer closes the browser before
-   returning to the shop.
+1. Set these from the Hesabe merchant details: `HESABE_MERCHANT_CODE`, `HESABE_ACCESS_CODE`,
+   `HESABE_SECRET_KEY` (32 characters) and `HESABE_IV_KEY` (16 characters). Never commit them.
+2. `HESABE_BASE_URL` picks the environment: `https://sandbox.hesabe.com` for testing (the default) and
+   `https://api.hesabe.com` for real payments. Sandbox and live use different credentials.
+3. The shop tells Hesabe to send the customer back to `/payment/callback` and to call `/payment/webhook`, which
+   confirms orders even if a customer closes the browser before returning. If Hesabe asks for a webhook URL in
+   the merchant portal, use `https://YOUR-DOMAIN/payment/webhook`.
 
 How it works: at checkout the server re-prices the bag from the database and checks stock, creates an order marked
-*Awaiting payment*, and sends the customer to MyFatoorah’s payment page. When MyFatoorah sends them back
-(`/payment/callback`) or calls the webhook, the shop asks MyFatoorah for the real payment status. Only then is the
-order marked *Paid* and stock reduced (once, however many times it is confirmed).
+*Awaiting payment*, and sends the customer to Hesabe's payment page (KNET, Visa/Mastercard, Apple Pay). Hesabe's
+answer comes back encrypted with the merchant's keys, so only a genuine, captured payment for at least the order
+total marks the order *Paid* and reduces stock (once, however many times it is confirmed).
 
-The code is in `src/lib/myfatoorah.ts` and `src/lib/orders.ts`.
+The code is in `src/lib/hesabe.ts` and `src/lib/orders.ts`.
 
 ## Putting it online
 
@@ -104,7 +103,7 @@ pictures:
 1. Create a Turso database. Set `DATABASE_URL` (`libsql://…`) and `DATABASE_AUTH_TOKEN`.
 2. In the Vercel project, add a **Blob** store; this sets `BLOB_READ_WRITE_TOKEN`, and pictures uploaded in the admin
    are then stored there.
-3. Set `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL` (your domain) and the MyFatoorah variables.
+3. Set `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL` (your domain) and the Hesabe variables.
 4. Deploy. The database tables are created automatically on first start (from `src/migrations`).
 
 Use a fresh database for production, not the development `forme.db`. To get sample data or the first admin
@@ -121,7 +120,7 @@ Any Node.js host works too (Railway, Render, a VPS). Without `BLOB_READ_WRITE_TO
 - `src/components/home`: how each home page section is drawn
 - `src/app/(frontend)/[lang]`: the shop pages (`/en`, `/ar`, `/en/forme`, `/en/siena/<product>`, search,
   checkout, order)
-- `src/app/payment`: MyFatoorah callback and webhook
+- `src/app/payment`: Hesabe callback and webhook
 - `src/lib/i18n.ts`: English and Arabic interface text
 - `src/app/(frontend)/styles.css`: all shop styling. Siena’s warm palette is applied automatically on its pages.
 - `public/brand`: the two logos, used as masks so they take the page colour
