@@ -70,6 +70,7 @@ export interface Config {
     products: Product;
     categories: Category;
     orders: Order;
+    'pre-orders': PreOrder;
     subscribers: Subscriber;
     media: Media;
     users: User;
@@ -83,6 +84,7 @@ export interface Config {
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    'pre-orders': PreOrdersSelect<false> | PreOrdersSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -305,6 +307,24 @@ export interface Order {
   createdAt: string;
 }
 /**
+ * Customers who asked for a sold-out piece. Contact them on WhatsApp, then update the status.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pre-orders".
+ */
+export interface PreOrder {
+  id: number;
+  name: string;
+  phone: string;
+  status: 'new' | 'contacted' | 'confirmed' | 'cancelled';
+  product?: (number | null) | Product;
+  productName?: string | null;
+  size?: string | null;
+  locale?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * People who joined the list on the website.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -379,6 +399,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'orders';
         value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'pre-orders';
+        value: number | PreOrder;
       } | null)
     | ({
         relationTo: 'subscribers';
@@ -526,6 +550,21 @@ export interface OrdersSelect<T extends boolean = true> {
   locale?: T;
   accessToken?: T;
   stockDeducted?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pre-orders_select".
+ */
+export interface PreOrdersSelect<T extends boolean = true> {
+  name?: T;
+  phone?: T;
+  status?: T;
+  product?: T;
+  productName?: T;
+  size?: T;
+  locale?: T;
   updatedAt?: T;
   createdAt?: T;
 }

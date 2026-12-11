@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { PreOrderForm } from './PreOrderForm'
 import { useCart, useI18n } from './Providers'
 
 type Props = {
@@ -18,12 +19,12 @@ export function AddToBag({ sizes, ...product }: Props) {
   const { t } = useI18n()
   const { add } = useCart()
   const inStock = sizes.filter((s) => s.stock > 0)
-  const [selected, setSelected] = useState<string | null>(
-    inStock.length === 1 && sizes.length === 1 ? inStock[0].size : null,
-  )
+  // Sold-out sizes can still be chosen, to send a pre-order request for them.
+  const [selected, setSelected] = useState<string | null>(sizes.length === 1 ? sizes[0].size : null)
   const [hint, setHint] = useState(false)
 
   const chosen = sizes.find((s) => s.size === selected)
+  const preOrder = chosen ? chosen.stock <= 0 : inStock.length === 0
 
   return (
     <div className="buy">
@@ -38,25 +39,27 @@ export function AddToBag({ sizes, ...product }: Props) {
             type="button"
             role="radio"
             aria-checked={selected === s.size}
-            disabled={s.stock <= 0}
-            className={`size ${selected === s.size ? 'size--active' : ''}`}
+            className={`size ${s.stock <= 0 ? 'size--out' : ''} ${selected === s.size ? 'size--active' : ''}`}
             onClick={() => setSelected(s.size)}
           >
             {s.size}
           </button>
         ))}
       </div>
-      <button
-        type="button"
-        className="button"
-        disabled={inStock.length === 0}
-        onClick={() => {
-          if (!chosen) return setHint(true)
-          add({ ...product, size: chosen.size, maxStock: chosen.stock })
-        }}
-      >
-        {inStock.length === 0 ? t.soldOut : t.addToBag}
-      </button>
+      {preOrder && chosen ? (
+        <PreOrderForm key={chosen.size} productId={product.productId} size={chosen.size} />
+      ) : (
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            if (!chosen) return setHint(true)
+            add({ ...product, size: chosen.size, maxStock: chosen.stock })
+          }}
+        >
+          {preOrder ? t.preOrder : t.addToBag}
+        </button>
+      )}
     </div>
   )
 }

@@ -81,6 +81,16 @@ const en = {
   quickAdd: 'Quick add',
   previous: 'Previous',
   next: 'Next',
+  preOrder: 'Pre-order',
+  preOrderText: 'This piece is sold out. Leave your details and we will contact you on WhatsApp.',
+  preOrderName: 'Full Name',
+  whatsappPhone: 'Phone Number (WhatsApp)',
+  submitPreOrder: 'Submit Pre-Order Request',
+  preOrderThanks: 'Thank you for shopping with SIENNA.',
+  preOrderReceived: 'Your pre-order request has been received.',
+  preOrderFollowUp:
+    'Subject to availability, our team will be in touch via WhatsApp to confirm your order',
+  preOrderInvalid: 'Please enter your name and a valid phone number.',
 }
 
 export type Dictionary = typeof en
@@ -161,6 +171,15 @@ const ar: Dictionary = {
   quickAdd: 'إضافة سريعة',
   previous: 'السابق',
   next: 'التالي',
+  preOrder: 'طلب مسبق',
+  preOrderText: 'هذه القطعة نفدت. اتركي بياناتك وسنتواصل معك عبر واتساب.',
+  preOrderName: 'الاسم الكامل',
+  whatsappPhone: 'رقم الهاتف (واتساب)',
+  submitPreOrder: 'إرسال طلب الحجز المسبق',
+  preOrderThanks: 'شكراً لتسوقك مع SIENNA.',
+  preOrderReceived: 'تم استلام طلب الحجز المسبق.',
+  preOrderFollowUp: 'حسب التوفر، سيتواصل معك فريقنا عبر واتساب لتأكيد طلبك',
+  preOrderInvalid: 'يرجى إدخال اسمك ورقم هاتف صحيح.',
 }
 
 const dictionaries: Record<Locale, Dictionary> = { en, ar }

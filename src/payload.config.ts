@@ -11,6 +11,7 @@ import sharp from 'sharp'
 import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { Orders } from './collections/Orders'
+import { PreOrders } from './collections/PreOrders'
 import { Products } from './collections/Products'
 import { Subscribers } from './collections/Subscribers'
 import { Users } from './collections/Users'
@@ -32,7 +33,7 @@ export default buildConfig({
       titleSuffix: ' — Sienna',
     },
   },
-  collections: [Products, Categories, Orders, Subscribers, Media, Users],
+  collections: [Products, Categories, Orders, PreOrders, Subscribers, Media, Users],
   globals: [Homepage, Settings],
   localization: {
     locales: [
