@@ -1,6 +1,7 @@
 'use server'
 
 import { isLocale } from './i18n'
+import { notifyPreOrder } from './notify'
 import { getPayloadClient } from './payload'
 
 export type PreOrderState = { status: 'idle' | 'done' | 'invalid' }
@@ -37,7 +38,7 @@ export async function requestPreOrder(
     : null
   if (!product || !product.sizes.some((s) => s.size === size)) return { status: 'invalid' }
 
-  await payload.create({
+  const saved = await payload.create({
     collection: 'pre-orders',
     overrideAccess: true,
     data: {
@@ -50,5 +51,6 @@ export async function requestPreOrder(
       status: 'new',
     },
   })
+  await notifyPreOrder({ name, phone, size, productName: product.name, id: saved.id })
   return { status: 'done' }
 }
