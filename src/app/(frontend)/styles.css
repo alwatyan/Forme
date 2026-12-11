@@ -1162,10 +1162,45 @@ body:has(.hero--first) .header[data-solid='false'] {
   color: var(--bg);
 }
 
-.size:disabled {
+.size:disabled,
+.size--out {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+.size:disabled {
   cursor: not-allowed;
+}
+
+.size--out.size--active {
+  border-color: var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+/* Pre-order request for a sold-out size */
+.preorder {
+  display: grid;
+  gap: 12px;
+}
+
+.preorder p {
+  margin: 0;
+}
+
+.preorder--done {
+  padding: 20px;
+  border: 1px solid var(--line);
+  gap: 8px;
+}
+
+.preorder__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
 }
 
 .accordion {
