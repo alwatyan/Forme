@@ -59,6 +59,21 @@ export const Settings: GlobalConfig = {
           ],
         },
         {
+          label: 'Pre-orders',
+          fields: [
+            {
+              name: 'preOrders',
+              label: 'Let customers request a pre-order on sold-out sizes',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                description:
+                  'When on, a sold-out size shows a short form (name + WhatsApp number) instead of “Sold out”. Requests appear under Shop → Pre-order requests.',
+              },
+            },
+          ],
+        },
+        {
           label: 'Contact',
           fields: [
             {

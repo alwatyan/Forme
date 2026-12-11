@@ -787,6 +787,10 @@ export interface Setting {
    */
   freeShippingThreshold?: number | null;
   /**
+   * When on, a sold-out size shows a short form (name + WhatsApp number) instead of “Sold out”. Requests appear under Shop → Pre-order requests.
+   */
+  preOrders?: boolean | null;
+  /**
    * International format, e.g. 96512345678
    */
   whatsapp?: string | null;
@@ -868,6 +872,7 @@ export interface SettingsSelect<T extends boolean = true> {
   sienaTagline?: T;
   shippingFee?: T;
   freeShippingThreshold?: T;
+  preOrders?: T;
   whatsapp?: T;
   email?: T;
   formeInstagram?: T;

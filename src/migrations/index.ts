@@ -5,6 +5,7 @@ import * as migration_20261116_180000_sienna_spelling from './20261116_180000_si
 import * as migration_20261201_115656_product_order from './20261201_115656_product_order'
 import * as migration_20261201_131800_product_position from './20261201_131800_product_position'
 import * as migration_20261211_182149_pre_orders from './20261211_182149_pre_orders'
+import * as migration_20261211_183214_pre_orders_setting from './20261211_183214_pre_orders_setting'
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261211_182149_pre_orders.up,
     down: migration_20261211_182149_pre_orders.down,
     name: '20261211_182149_pre_orders',
+  },
+  {
+    up: migration_20261211_183214_pre_orders_setting.up,
+    down: migration_20261211_183214_pre_orders_setting.down,
+    name: '20261211_183214_pre_orders_setting',
   },
 ]

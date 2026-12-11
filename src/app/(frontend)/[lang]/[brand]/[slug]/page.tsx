@@ -54,7 +54,11 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound()
 
   const images = (product.images ?? []).map(asMedia).filter((m) => m !== null)
-  const related = await findProducts(lang, { brand, limit: 4, exclude: product.id })
+  const payload = await getPayloadClient()
+  const [related, settings] = await Promise.all([
+    findProducts(lang, { brand, limit: 4, exclude: product.id }),
+    payload.findGlobal({ slug: 'settings', depth: 0 }),
+  ])
 
   return (
     <>
@@ -86,6 +90,7 @@ export default async function ProductPage({ params }: Props) {
               price={product.price}
               image={imageUrl(images[0], 'thumbnail')}
               sizes={product.sizes.map((s) => ({ size: s.size, stock: s.stock }))}
+              preOrders={Boolean(settings.preOrders)}
             />
 
             <div className="accordion">

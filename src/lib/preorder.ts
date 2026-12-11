@@ -31,6 +31,8 @@ export async function requestPreOrder(
   }
 
   const payload = await getPayloadClient()
+  const settings = await payload.findGlobal({ slug: 'settings', depth: 0 })
+  if (!settings.preOrders) return { status: 'invalid' }
   const product = Number.isInteger(productId)
     ? await payload
         .findByID({ collection: 'products', id: productId, depth: 0, locale: 'en' })

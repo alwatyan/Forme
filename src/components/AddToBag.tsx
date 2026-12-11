@@ -13,14 +13,18 @@ type Props = {
   price: number
   image: string | null
   sizes: { size: string; stock: number }[]
+  /** Store settings → Pre-orders. When off, sold-out sizes cannot be chosen. */
+  preOrders?: boolean
 }
 
-export function AddToBag({ sizes, ...product }: Props) {
+export function AddToBag({ sizes, preOrders = false, ...product }: Props) {
   const { t } = useI18n()
   const { add } = useCart()
   const inStock = sizes.filter((s) => s.stock > 0)
-  // Sold-out sizes can still be chosen, to send a pre-order request for them.
-  const [selected, setSelected] = useState<string | null>(sizes.length === 1 ? sizes[0].size : null)
+  // With pre-orders on, sold-out sizes can still be chosen, to send a request for them.
+  const [selected, setSelected] = useState<string | null>(
+    sizes.length === 1 && (preOrders || inStock.length === 1) ? sizes[0].size : null,
+  )
   const [hint, setHint] = useState(false)
 
   const chosen = sizes.find((s) => s.size === selected)
@@ -39,6 +43,7 @@ export function AddToBag({ sizes, ...product }: Props) {
             type="button"
             role="radio"
             aria-checked={selected === s.size}
+            disabled={!preOrders && s.stock <= 0}
             className={`size ${s.stock <= 0 ? 'size--out' : ''} ${selected === s.size ? 'size--active' : ''}`}
             onClick={() => setSelected(s.size)}
           >
@@ -46,18 +51,19 @@ export function AddToBag({ sizes, ...product }: Props) {
           </button>
         ))}
       </div>
-      {preOrder && chosen ? (
+      {preOrders && preOrder && chosen ? (
         <PreOrderForm key={chosen.size} productId={product.productId} size={chosen.size} />
       ) : (
         <button
           type="button"
           className="button"
+          disabled={!preOrders && inStock.length === 0}
           onClick={() => {
             if (!chosen) return setHint(true)
             add({ ...product, size: chosen.size, maxStock: chosen.stock })
           }}
         >
-          {preOrder ? t.preOrder : t.addToBag}
+          {preOrder ? (preOrders ? t.preOrder : t.soldOut) : t.addToBag}
         </button>
       )}
     </div>
